@@ -754,6 +754,11 @@ Object.assign(RPC, {
     (a.p_tasks || []).forEach((t, i) => { if (t.id) Object.assign(db.padel_club_tasks.find((x) => x.id === t.id), { title: t.title, slots: t.slots, active: true }); else db.padel_club_tasks.push({ id: uuid(), event_id: id, title: t.title, slots: t.slots || 1, sort: i + 1, active: true }); });
     return id;
   },
+  // Popup om arrangementer uden svar: kun slået til i den test, der tester den (ellers forstyrrer den de andre tests)
+  padel_my_open_events_v2: () => !db.__evAsk ? [] : db.padel_club_events.filter((e) => !e.cancelled && new Date(e.starts_at) > new Date() && (!e.deadline || new Date(e.deadline) > new Date()))
+    .map((e) => ({ id: e.id, group_id: e.group_id, group: db.padel_groups.find((g) => g.id === e.group_id)?.name, title: e.title, starts_at: e.starts_at, ends_at: e.ends_at, place: e.place, deadline: e.deadline, price: e.price,
+      kids: db.padel_club_kids.filter((k) => k.group_id === e.group_id && k.status === 'aktiv' && (!e.team_id || k.team_id === e.team_id) && kidMine(k.id) && !db.padel_club_event_signups.some((x) => x.event_id === e.id && x.kid_id === k.id)).map((k) => ({ id: k.id, name: k.name, self: k.player_id === uid() })) }))
+    .filter((e) => e.kids.length),
   padel_club_event_signup: ({ p_event, p_kid, p_status }) => {
     const e = EV(p_event);
     if (!kidMine(p_kid) && !canRun(e.group_id)) throw new Error('Du kan kun tilmelde dine egne børn');

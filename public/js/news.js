@@ -5,6 +5,10 @@ import { sb, S, q, esc, canRun, isSuper } from './core.js';
 
 export const NEWS = [
   {
+    id: '2026-12-02', date: '2. december 2026', title: 'Påmindelse om arrangementer',
+    items: ['📣 Har klubben et arrangement, fx juleafslutningen, og har du ikke svaret for dit barn endnu, kommer der en påmindelse, når du åbner appen. Tryk <b>Tilmeld</b> eller <b>Kan ikke</b>, så forsvinder den.'],
+  },
+  {
     id: '2026-11-24', date: '24. november 2026', title: 'Padelklubben er i App Store og Google Play',
     items: ['📱 Padelklubben er nu en rigtig app. Hent den gratis i <a href="https://apps.apple.com/dk/app/id6838013332" target="_blank" rel="noopener">App Store</a> (iPhone og iPad) eller <a href="https://play.google.com/store/apps/details?id=dk.padelklubben.app" target="_blank" rel="noopener">Google Play</a> (Android), og log ind med samme e-mail og adgangskode som nu.', '🔔 Sig ja til notifikationer, så får du besked direkte på telefonen.', '🗑 Har du lagt Padelklubben på hjemmeskærmen fra browseren, så slet den gamle genvej, så du ikke har to.'],
   },

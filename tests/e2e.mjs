@@ -478,7 +478,8 @@ try {
   await page.waitForSelector('.page.month .mnav');
   await page.waitForSelector('.mhero, .page.month .card p');
   ok((await page.locator('.page.month h1').innerText()).includes('i padel'), 'Din måned i padel åbner fra Min padel');
-  if (!(await page.locator('.mhero').count())) { await page.click('#mPrev'); await page.waitForSelector('.page.month .mnav'); await wait(400); }
+  // Testdata ligger omkring dags dato: prøv måneden efter og før
+  for (const id of ['#mNext', '#mPrev', '#mPrev']) { if (await page.locator('.mhero').count()) break; if (await page.locator(id + ':disabled').count()) continue; await page.click(id); await page.waitForSelector('.page.month .mnav'); await wait(400); }
   await page.waitForSelector('.mhero');
   ok(await page.locator('.mhl .card').count() >= 2 && await page.locator('#mShare').count() === 1, 'måneden viser tal, højdepunkter og kan deles');
   await shot('maaned');
@@ -1953,6 +1954,15 @@ await page.waitForSelector('details.plist'); await page.evaluate(() => document.
   ok(await page.evaluate(() => { const d = document.querySelector('details.people'), r = d.querySelector('.coachrow').getBoundingClientRect(), c = d.getBoundingClientRect(); return r.width > c.width * 0.8; }), 'bestyrelse og trænere fylder hele kortets bredde');
   await shot('opslag-bestyrelse');
   ok((await page.evaluate(() => window.__mock.db().padel_notifications.filter((n) => n.user_id === 'u-nyforaelder' && n.kind === 'klub_opslag').length)) === 1, 'forælder får notifikation om opslag');
+  // Popup ved åbning: arrangement, som forælderen ikke har svaret på
+  await page.evaluate(() => { window.__mock.db().__evAsk = true; window.__mock.save(); });
+  await page.reload();
+  await page.waitForSelector('#evAskModal');
+  ok((await page.locator('#evAskModal [data-evk]').count()) >= 1 && (await page.locator('#evAskModal').innerText()).includes('Stævne i Helsinge'), 'popup om arrangement med Tilmeld/Kan ikke for hvert barn');
+  await shot('arrangement-popup');
+  await page.click('#evAskLater');
+  await page.waitForSelector('#evAskModal', { state: 'detached' });
+  await page.evaluate(() => { window.__mock.db().__evAsk = false; window.__mock.save(); });
   await page.goto('http://localhost:8765/#/traening');
   await page.waitForSelector('details.tr.event');
   // Arrangement: Oscar tilmeldes, så er det fuldt for Ida; betal og meld sig som hjælper
