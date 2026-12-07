@@ -158,7 +158,12 @@ export function niceError(e) {
 // Kør et databasekald: viser fejl som besked og kaster videre
 export async function q(p) {
   const { data, error } = await p;
-  if (error) { toast(niceError(error), true); throw error; }
+  if (error) {
+    toast(niceError(error), true);
+    // Ubetalt bøde spærrer for tilmelding: vis bødekassen, så man kan betale
+    if (/ubetalt bøde/i.test(error.message || '')) setTimeout(() => { document.querySelector('.modal')?.remove(); location.hash = '#/boeder'; }, 1200);
+    throw error;
+  }
   return data;
 }
 

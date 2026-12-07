@@ -863,6 +863,17 @@ try {
   ok(mc.includes('55 kr.') && mc.includes('MobilePay 12 34 56 78'), 'spilleren ser sit udestående og hvor der betales');
   ok(!(await page.locator('#giveFine').count()), 'almindelig spiller kan ikke give bøder');
   ok(await page.locator('.mine-card .mp').count() === 1, '"Jeg har betalt" i Dit udestående');
+  ok(await page.locator('.mine-card .fineblock').count() === 1, 'spilleren får at vide, at tilmelding er spærret');
+  const blockMsg = await page.evaluate(async () => {
+    const db = window.__mock.db(), me = JSON.parse(sessionStorage.getItem('mock-session'))?.user?.id || db.padel_fines.find((f) => f.status === 'ubetalt')?.player_id;
+    const f = db.padel_fines.find((x) => x.player_id === me && x.status === 'ubetalt');
+    const ev = db.padel_events.find((e) => e.group_id === f.group_id && !db.padel_signups.some((x) => x.event_id === e.id && x.player_id === me));
+    if (!ev) return 'ingen dag';
+    const { sb } = await import('/js/core.js');
+    const r = await sb.from('padel_signups').insert({ event_id: ev.id, player_id: me });
+    return r.error?.message || 'ok';
+  });
+  ok(/ubetalt bøde på 55 kr/.test(blockMsg) || blockMsg === 'ingen dag', 'ubetalt bøde spærrer for tilmelding: ' + blockMsg);
   await page.click('.mine-card .mp');
   await wait(1000);
   if (!page.url().includes('#/boeder')) { await page.goto('http://localhost:8765/#/boeder'); }

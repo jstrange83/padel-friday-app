@@ -110,6 +110,9 @@ class Query {
       if (this.t === 'padel_signups') for (const s of data) {
         if (T.some((x) => x.event_id === s.event_id && x.player_id === s.player_id)) return { error: { message: 'duplicate key' } };
         if (db.padel_events.find((e) => e.id === s.event_id)?.cancelled_at) return { error: { message: 'Spilledagen er aflyst' } };
+        { const ev = db.padel_events.find((e) => e.id === s.event_id), gr = ev && db.padel_groups.find((x) => x.id === ev.group_id);
+          const owe = s.player_id === uid() && gr?.fines_enabled && gr.fines_block_signup !== false ? db.padel_fines.filter((f) => f.group_id === gr.id && f.player_id === s.player_id && f.status === 'ubetalt').reduce((a, f) => a + +f.amount, 0) : 0;
+          if (owe > 0) return { error: { message: `Du har en ubetalt bøde på ${owe} kr. Betal den i Bødekassen, før du melder dig til` } }; }
         logSignup(s, 'til');
       }
       if (this.t === 'padel_signups') for (const s of data) {
@@ -436,6 +439,7 @@ const RPC = {
       [['For sent fremmøde', 5, true], ['Afbud efter tilmelding', 30, false, 'afbud'], ['Afbud på dagen', 100, false, 'afbud_dagen'], ['Udeblivelse', 500], ['Dårlig opførsel', 30], ['Glemte sager', 30]]
         .forEach(([name, amount, pm, auto], i) => db.padel_fine_types.push({ id: uuid(), group_id: g, name, amount, per_minute: !!pm, sort: i + 1, active: true, auto: auto || null }));
   },
+  padel_set_fines_block_v2: ({ g, p_on }) => { if (!isAdm(g)) throw new Error('Kun gruppens admin kan ændre bødekassen'); db.padel_groups.find((x) => x.id === g).fines_block_signup = p_on; },
   padel_set_fines_v2: (a) => {
     if (a.p_box_url && !/^https:\/\//i.test(a.p_box_url)) throw new Error('Linket til MobilePay Box skal starte med https://');
     RPC.padel_set_fines(a); db.padel_groups.find((x) => x.id === a.g).fines_box_url = a.p_box_url || null;

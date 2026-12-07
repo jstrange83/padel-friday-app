@@ -5,6 +5,10 @@ import { sb, S, q, esc, canRun, isSuper } from './core.js';
 
 export const NEWS = [
   {
+    id: '2026-12-07', date: '7. december 2026', title: 'Bøder skal betales før tilmelding',
+    items: ['💸 Får du en bøde, får du nu en notifikation, og en påmindelse hvis den ikke er betalt efter et par dage.', '🔒 Har du en ubetalt bøde, kan du ikke melde dig til spilledage, før du har betalt og trykket <b>Jeg har betalt</b> i Bødekassen.'],
+  },
+  {
     id: '2026-12-02', date: '2. december 2026', title: 'Påmindelse om arrangementer',
     items: ['📣 Har klubben et arrangement, fx juleafslutningen, og har du ikke svaret for dit barn endnu, kommer der en påmindelse, når du åbner appen. Tryk <b>Tilmeld</b> eller <b>Kan ikke</b>, så forsvinder den.'],
   },

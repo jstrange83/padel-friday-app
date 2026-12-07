@@ -335,7 +335,8 @@ export const FAQ = [
     a: `<p>Hver gruppe kan have sin egen bødekasse. Gruppens admin bestemmer, om den er slået til (under <b>Admin</b>), og slår de takster til, gruppen bruger, fx for sent fremmøde eller afbud på dagen.</p>
 <p>Har gruppen en MobilePay Box, finder admin linket i MobilePay ved at åbne boksen og trykke <b>Del boks</b>. Linket sættes ind under <b>Bøder → Indstillinger</b>.</p>
 <p>Når den er slået til, kan alle i gruppen se bøderne under <b>💸 Bøder</b> i menuen. Admin og superbrugere giver bøderne, enten i bødekassen eller med <b>💸 Giv en bøde</b> nederst på spilledagen.</p>
-<p>Får du en bøde, vises den næste gang du åbner appen.</p>`,
+<p>Får du en bøde, får du en notifikation, og den vises næste gang du åbner appen. Er den ikke betalt efter to dage, får du en påmindelse, og derefter højst én om ugen.</p>
+<p>Har du en ubetalt bøde, kan du ikke selv melde dig til spilledage i gruppen, før du har betalt og trykket <b>Jeg har betalt</b>. Admin kan slå spærringen fra under <b>Bøder → Indstillinger</b>.</p>`,
   },
   {
     cat: 'Roller og adgang',

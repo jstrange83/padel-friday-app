@@ -111,6 +111,7 @@ export async function viewFines() {
         ${myOpen.some((f) => f.status === 'ubetalt') ? `<p class="small">${payText(gr) ? `${payText(gr)}, og tryk så` : 'Når du har betalt, så tryk'} <b>Jeg har betalt</b>.</p>
           ${payButtons(gr, sum(myOpen.filter((f) => f.status === 'ubetalt')), myOpen.filter((f) => f.status === 'ubetalt').map((f) => f.id))}` : ''}
         ${myOpen.some((f) => f.status === 'ubetalt') ? '<div class="mact"><button class="btn sm primary" id="iPaid">✅ Jeg har betalt</button></div>' : ''}
+        ${myOpen.some((f) => f.status === 'ubetalt') && gr.fines_block_signup !== false ? '<p class="small fineblock">🔒 Du kan ikke melde dig til spilledage, før din bøde er betalt.</p>' : ''}
         ${myOpen.some((f) => f.status === 'afventer') ? '<p class="small muted">⏳ Venter på, at en admin godkender din betaling.</p>' : ''}`
         : '<p>😇 Du har opført dig pænt.</p>'}
     </div>
@@ -211,6 +212,7 @@ function settings(gr, types) {
       <label>Eller betal til et mobilnummer <small class="muted">(bruges hvis der ikke er en Box)</small><input name="payto" value="${esc(gr.fines_pay_to || '')}" maxlength="60"></label>
       <label>Tekst øverst <small class="muted">(fx hvad pengene går til)</small><input name="note" value="${esc(gr.fines_note || '')}" maxlength="200"></label>
       <label>Bødeansvarlig <small class="muted">(godkender betalinger sammen med admin)</small><select name="mgr"><option value="">Ingen, kun admin</option>${activeMembers(gr.id).filter((m) => m.role !== 'admin').map((m) => S.profiles[m.player_id]).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name)).map((p) => `<option value="${p.id}" ${S.members.some((m) => m.group_id === gr.id && m.player_id === p.id && m.fines_manager) ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select></label>
+      <label class="switch"><input type="checkbox" name="block" ${gr.fines_block_signup !== false ? 'checked' : ''}><span>Spær tilmelding, indtil bøder er betalt <small class="muted">(admin kan stadig melde spilleren til)</small></span></label>
       <button class="btn">Gem</button>
     </form>
     <div class="lbl">Takster</div>
@@ -261,6 +263,7 @@ function bind(g, types, fines, myOpen) {
     e.preventDefault();
     run(fs.querySelector('button'), async () => {
       await q(sb.rpc('padel_set_fines_v2', { g, p_enabled: !!group().fines_enabled, p_pay_to: fs.payto.value, p_note: fs.note.value, p_box_url: fs.box.value }));
+      if (fs.block.checked !== (group().fines_block_signup !== false)) await q(sb.rpc('padel_set_fines_block_v2', { g, p_on: fs.block.checked }));
       const cur = S.members.filter((m) => m.group_id === g && m.fines_manager).map((m) => m.player_id);
       for (const u of cur.filter((u) => u !== fs.mgr.value)) await q(sb.rpc('padel_fine_set_manager', { g, p_user: u, p_on: false }));
       if (fs.mgr.value && !cur.includes(fs.mgr.value)) await q(sb.rpc('padel_fine_set_manager', { g, p_user: fs.mgr.value, p_on: true }));
