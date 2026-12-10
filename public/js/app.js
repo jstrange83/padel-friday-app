@@ -12,6 +12,7 @@ import { viewEvent } from './views/event.js';
 import { viewNewGroup } from './views/newgroup.js';
 import { askPending } from './views/pending.js';
 import { askOpenEvents } from './views/eventask.js';
+import { askEventNotice } from './views/evnote.js';
 import { viewAdmin } from './views/admin.js';
 import { viewFaq } from './views/faq.js';
 import { viewFines, newFines, renderFineGate } from './views/fines.js';
@@ -180,6 +181,8 @@ async function gates() {
   if (!S.viewAs && askPending()) return;
   // Klubber: arrangementer (fx juleafslutning), hvor man ikke har svaret for sit barn, hver gang appen åbnes
   if (!S.viewAs && !S.evAskChecked) { S.evAskChecked = true; if (await askOpenEvents()) return; }
+  // Besked fra admin til dem, der er tilmeldt en spilledag (fx andet sted, egne bolde)
+  if (!S.viewAs && !S.evNoteChecked) { S.evNoteChecked = true; if (await askEventNotice()) return; }
   if (!S.viewAs && !S.newsChecked) { S.newsChecked = true; if (maybeShowNews()) return; }
   // Trænere: nye børn eller børn uden hold, når appen åbnes
   if (!S.viewAs && !S.todoChecked) { S.todoChecked = true; if (showClubTodo()) return; }

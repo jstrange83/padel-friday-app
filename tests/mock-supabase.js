@@ -1052,12 +1052,12 @@ Object.assign(RPC, {
     let players = new Set(ms.flatMap((m) => [m.a_left, m.a_right, m.b_left, m.b_right]).filter(Boolean)).size;
     if (!players) players = db.padel_signups.filter((x) => x.event_id === e).length;
     const rent = db.padel_courts.filter((c) => courts.includes(c.id)).reduce((a, c) => a + (+c.price || 0), 0);
-    const ball = +(db.padel_groups.find((g) => g.id === ev.group_id)?.ball_fee || 0);
+    const ball = ev.no_balls ? 0 : +(db.padel_groups.find((g) => g.id === ev.group_id)?.ball_fee || 0);
     if (!rent || !players) return null;
     const pp = Math.ceil(rent / players), payee = ev.booked_by || ev.created_by || 'u-admin';
     const phone = (db.padel_contacts.find((c) => c.player_id === payee)?.phone || '').replace(/\D/g, '').slice(-8);
     const paid = (db.padel_event_payments || []).filter((x) => x.event_id === e && x.active).map((x) => x.player_id);
-    return { court: pp, ball, total: pp + ball, players, rent, payee, payee_name: nameOf(payee).split(' ')[0], phone, paid };
+    return { court: pp, ball, total: pp + ball, players, rent, no_balls: !!ev.no_balls, payee, payee_name: nameOf(payee).split(' ')[0], phone, paid };
   },
   padel_event_set_paid: ({ e, p_player, p_paid }) => {
     const ev = db.padel_events.find((x) => x.id === e);

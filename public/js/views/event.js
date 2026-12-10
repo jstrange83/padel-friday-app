@@ -4,6 +4,7 @@ import {
   esc, nameOf, first, shortName, fmtDate, hm, courtById, centerById, plural, toast, q, busy, share, onLeave, openMobilePay, isWide,
   haptic, canPlan, mapsUrl, pubOrigin } from '../core.js';
 import { generateRound } from '../pairing.js';
+import { noticeCard } from './evnote.js';
 import { lineup, lineupText } from '../lineup.js';
 import { SR, listenScore, beep } from '../voice.js';
 import { giveFormBody, bindGive, signoffFine, fineWarn, kr } from './fines.js';
@@ -198,8 +199,9 @@ function priceCard(c) {
   if (!overview && (!plays || iPaid)) return '';
   const members = activeMembers(ev.group_id).map((m) => S.profiles[m.player_id]).filter(Boolean).sort((a, b) => a.name.localeCompare(b.name));
   const booker = `<select id="bookedBy" aria-label="Banen er booket af">${members.map((p) => `<option value="${p.id}" ${p.id === pr.payee ? 'selected' : ''}>${esc(p.name)}</option>`).join('')}</select>`;
-  return `<div class="card pricecard"><div class="mtitle">💰 Bane og bolde</div>
+  return `<div class="card pricecard"><div class="mtitle">💰 ${pr.no_balls ? 'Bane' : 'Bane og bolde'}</div>
     <p><b class="big">${pr.total} kr.</b> <small class="muted">pr. spiller</small></p>
+    ${pr.no_balls ? '<p class="small">🎾 Uden bolde: husk selv at tage bolde med.</p>' : ''}
     ${plays && !payee && !iPaid && nr ? `<p class="small">Send ${pr.total} kr. med MobilePay til <b>${esc(pr.payee_name || '')}</b> på ${fmt(nr)}, og tryk så <b>Jeg har betalt</b>.</p>
       <div class="mact"><button type="button" class="btn sm primary" data-mpopen="${nr}">📱 MobilePay</button><button type="button" class="btn sm ghost" data-ipaid="1">✓ Jeg har betalt</button></div>
       <p class="muted small">Nummeret kopieres, når du trykker, så du kan sætte det ind i MobilePay.</p>` : ''}
@@ -628,7 +630,7 @@ function render(data) {
   // Computer: dagens kampe til venstre, pris, tilmeldte og bøder til højre
   app.innerHTML = isWide() ? `
   <div class="page event wide">
-    ${header(c)}
+    ${header(c)}${noticeCard(c.ev)}
     <div class="wcols">
       <div class="wmain">${approvals(c)}${myNight(c, st)}${liveNow(c)}${timer(c)}${runBar(c)}${cancelBar(c)}${started ? roundsSection(c) + standingsSection(c, st) : roundsSection(c)}</div>
       <aside class="wside">${priceCard(c)}${doorCard(c)}${signupsSection(c)}${fineBox}</aside>
@@ -636,6 +638,7 @@ function render(data) {
   </div>` : `
   <div class="page event">
     ${header(c)}
+    ${noticeCard(c.ev)}
     ${approvals(c)}
     ${myNight(c, st)}
     ${liveNow(c)}

@@ -164,7 +164,22 @@ try {
   await page.waitForSelector('.pricecard');
   ok((await page.locator('.pricecard').innerText()).includes('140 kr.') && (await page.locator('.pricecard').innerText()).toLowerCase().includes('bane og bolde'), 'pris pr. spiller: 2 baner á 500 kr. delt på 8 + 15 kr. bolde = 140 kr.');
   ok(await page.locator('#bookedBy').count() === 1, 'admin kan vælge, hvem der har booket banen');
+  // Besked til de tilmeldte og dag uden bolde
+  const noteEv = page.url().split('/').pop();
+  await page.evaluate((id) => { const e = window.__mock.db().padel_events.find((x) => x.id === id); e.notice = 'Vi spiller på CC, og I skal selv have bolde med.'; e.no_balls = true; window.__mock.save(); }, noteEv);
   await page.evaluate(() => { window.__savedSession = sessionStorage.getItem('mock-session'); sessionStorage.setItem('mock-session', JSON.stringify({ user: { id: 'u-1', email: 'test1@fredagspadel.test' } })); });
+  await page.reload();
+  await page.waitForSelector('#evNoteModal');
+  ok((await page.locator('#evNoteModal').innerText()).includes('spiller på CC'), 'tilmeldt spiller får popup med besked om spilledagen');
+  await shot('besked-spilledag');
+  await page.click('#evNoteOk');
+  await page.waitForSelector('.pricecard');
+  const pc = await page.locator('.pricecard').innerText();
+  ok(pc.includes('125 kr.') && pc.includes('egne') === false && pc.includes('tage bolde med') && (await page.locator('.evnote').count()) === 1, 'dag uden bolde: prisen er uden bolde, og beskeden står på spilledagen');
+  await page.reload();
+  await page.waitForSelector('.pricecard');
+  ok(!(await page.locator('#evNoteModal').count()), 'beskeden vises kun én gang');
+  await page.evaluate((id) => { const e = window.__mock.db().padel_events.find((x) => x.id === id); e.notice = null; e.no_balls = false; window.__mock.save(); }, noteEv);
   await page.reload();
   await page.waitForSelector('.pricecard');
   ok((await page.locator('.pricecard').innerText()).includes('140 kr.') && !(await page.locator('#bookedBy').count()) && (await page.locator('.pricecard [data-mpopen="26129208"]').count()) === 1 && !(await page.locator('.pricecard a[href^="mobilepay://"]').count()), 'en spiller ser prisen og kan betale, men kan ikke vælge, hvem der har booket');
