@@ -330,13 +330,6 @@ export const FAQ = [
 <p>Når spilleren senere selv opretter sig med <b>samme telefonnummer</b>, overtager de profilen med alle kampe, point, grupper og bøder.</p>`,
   },
   {
-    cat: 'Tilmelding og konto', group: true,
-    q: 'Hvordan skriver jeg en besked til dem, der er tilmeldt?',
-    a: `<p>Admin og superbrugere trykker <b>✏️ Skriv en besked til de tilmeldte</b> øverst på spilledagen, fx at banen er booket, koden til døren, eller at alle selv skal have bolde med. Alle tilmeldte (også på ventelisten) får en notifikation, og beskeden kommer op, næste gang de åbner appen.</p>
-<p>Spillerne kan give beskeden et 👍. Under beskeden kan admin og den, der skrev den, se, hvem der har set og liket den, og hvem der ikke har set den endnu.</p>
-<p>Tager spillerne selv bolde med, så sæt flueben i <b>Pris uden bolde</b>, når du opretter eller retter dagen. Så trækkes boldene fra prisen.</p>`,
-  },
-  {
     cat: 'Bødekasse',
     q: 'Hvad er bødekassen?',
     a: `<p>Hver gruppe kan have sin egen bødekasse. Gruppens admin bestemmer, om den er slået til (under <b>Admin</b>), og slår de takster til, gruppen bruger, fx for sent fremmøde eller afbud på dagen.</p>
