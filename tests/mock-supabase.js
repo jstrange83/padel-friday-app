@@ -1043,6 +1043,45 @@ Object.assign(RPC, {
     upsert('padel_thread_reads', ['thread_id', 'user_id'], { thread_id: t, user_id: uid(), read_at: now() });
     notify(thPeople(x).filter((u) => u !== uid()), 'besked', '💬 ' + me().name + ': ' + x.subject, p_body.slice(0, 140), '/#/samtale/' + t);
   },
+  // Beskeder på en spilledag
+  padel_event_note_add_v2: ({ p_event, p_body }) => {
+    const ev = db.padel_events.find((x) => x.id === p_event);
+    if (!canRun(ev.group_id)) throw new Error('Kun admin og superbruger kan skrive beskeder på dagen');
+    if (!(p_body || '').trim()) throw new Error('Skriv en besked');
+    const n = { id: uuid(), event_id: p_event, author_id: uid(), body: p_body.trim(), hidden: false, created_at: now() };
+    (db.padel_event_notes ||= []).push(n); (db.padel_event_note_reads ||= []).push({ note_id: n.id, player_id: uid(), liked: false, read_at: now() });
+    notify(db.padel_signups.filter((x) => x.event_id === p_event && x.player_id !== uid()).map((x) => x.player_id), 'dag_besked', '📣 Ny besked', n.body, '/#/fredag/' + p_event);
+    return n.id;
+  },
+  padel_event_notes_get_v2: ({ p_event }) => {
+    const ev = db.padel_events.find((x) => x.id === p_event);
+    const access = canRun(ev.group_id) || db.padel_signups.some((x) => x.event_id === p_event && x.player_id === uid());
+    if (!access) return [];
+    const R = db.padel_event_note_reads || [];
+    return (db.padel_event_notes || []).filter((n) => n.event_id === p_event && !n.hidden).sort((a, b) => b.created_at.localeCompare(a.created_at)).map((n) => {
+      const rs = R.filter((r) => r.note_id === n.id), others = rs.filter((r) => r.player_id !== n.author_id);
+      return { id: n.id, body: n.body, created_at: n.created_at, author_id: n.author_id, author: nameOf(n.author_id),
+        mine_read: rs.some((r) => r.player_id === uid()), mine_liked: rs.some((r) => r.player_id === uid() && r.liked),
+        likes: rs.filter((r) => r.liked).length, reads: others.length,
+        readers: canRun(ev.group_id) || n.author_id === uid() ? others.map((r) => ({ id: r.player_id, liked: r.liked })) : null };
+    });
+  },
+  padel_event_notes_seen_v2: ({ p_event }) => {
+    const R = (db.padel_event_note_reads ||= []);
+    (db.padel_event_notes || []).filter((n) => n.event_id === p_event && !n.hidden && !R.some((r) => r.note_id === n.id && r.player_id === uid()))
+      .forEach((n) => R.push({ note_id: n.id, player_id: uid(), liked: false, read_at: now() }));
+  },
+  padel_event_note_like_v2: ({ p_note, p_on }) => {
+    const R = (db.padel_event_note_reads ||= []), r = R.find((x) => x.note_id === p_note && x.player_id === uid());
+    if (r) r.liked = p_on; else R.push({ note_id: p_note, player_id: uid(), liked: p_on, read_at: now() });
+  },
+  padel_event_note_hide_v2: ({ p_note }) => { db.padel_event_notes.find((n) => n.id === p_note).hidden = true; },
+  padel_my_unread_notes_v2: () => {
+    const R = db.padel_event_note_reads || [];
+    return (db.padel_event_notes || []).filter((n) => !n.hidden && !R.some((r) => r.note_id === n.id && r.player_id === uid())).map((n) => ({ n, e: db.padel_events.find((x) => x.id === n.event_id) }))
+      .filter(({ e }) => e && !e.cancelled_at && e.status !== 'afsluttet' && db.padel_signups.some((x) => x.event_id === e.id && x.player_id === uid()))
+      .map(({ n, e }) => ({ id: n.id, event_id: n.event_id, body: n.body, created_at: n.created_at, author: nameOf(n.author_id), starts_at: e.starts_at, title: e.title, group_id: e.group_id }));
+  },
   padel_event_door_v2: ({ e }) => (db.padel_event_doors || []).find((x) => x.event_id === e)?.code || null,
   padel_event_door_set_v2: ({ e, p_code }) => { db.padel_event_doors ||= []; const x = db.padel_event_doors.find((d) => d.event_id === e); const code = (p_code || '').trim() || null; if (x) x.code = code; else db.padel_event_doors.push({ event_id: e, code }); },
   padel_event_price: ({ e }) => {

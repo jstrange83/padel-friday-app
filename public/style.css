@@ -1507,3 +1507,21 @@ svg.bat { width: 1.15em; height: 1.15em; vertical-align: -.22em; display: inline
 .storegate .storebtn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; text-decoration: none; }
 .storegate .storebtn small { font-weight: 500; font-size: 13px; opacity: .8; }
 .storegate .gsteps { margin-top: 8px; }
+
+/* Beskeder på en spilledag */
+.evn { padding: 10px 0; border-bottom: 1px solid var(--line); }
+.evnotes .evn:last-of-type { border-bottom: 0; }
+.modal .evn { text-align: left; border-bottom: 0; padding: 6px 0; }
+.evnhead { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+.evnhead [data-nhide] { margin-left: auto; }
+.evnbody { margin: 6px 0 8px; white-space: normal; overflow-wrap: anywhere; font-size: 17px; line-height: 1.45; }
+.evnfoot { display: flex; align-items: flex-start; gap: 10px; flex-wrap: wrap; }
+.evnread { flex: 1 1 180px; min-width: 0; }
+.evnread summary { cursor: pointer; padding: 6px 0; list-style: none; }
+.evnread summary::-webkit-details-marker { display: none; }
+.evnread summary::after { content: ' ›'; }
+.evnread[open] summary::after { content: ' ⌄'; }
+.evnread .chip { margin: 0 6px 6px 0; }
+.noteform { margin-top: 8px; }
+.noteform summary { cursor: pointer; padding: 6px 0; }
+.noteform textarea { width: 100%; box-sizing: border-box; resize: vertical; font: inherit; font-size: 16px; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; margin: 6px 0; }

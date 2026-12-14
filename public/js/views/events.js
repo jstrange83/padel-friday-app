@@ -183,6 +183,7 @@ export async function viewEventForm(ev) {
         <small class="muted">Americano tæller ikke på ranglisten, før en admin tilføjer dagen bagefter.</small></label>
       <label id="minWrap"><span id="minLabel">Minutter pr. runde</span><input type="number" name="minutes" value="${v.round_minutes}" min="5" max="180" inputmode="numeric"><small id="roundsHint" class="muted"></small></label>
       <div class="lbl">Hold</div>${radios('mode', MODE, v.team_mode)}
+      ${+group()?.ball_fee > 0 ? `<label class="switch"><input type="checkbox" name="noballs" ${v.no_balls ? 'checked' : ''}><span>🎾 Pris uden bolde <small class="muted">(spillerne tager selv bolde med, så de ${+group().ball_fee} kr. til bolde trækkes fra)</small></span></label>` : ''}
       ${ev ? '<button class="btn primary" id="createBtn">Gem ændringer</button>' : `<div class="nfact"><div><button type="button" class="btn" id="addDay">＋ En dag mere</button></div><div><button class="btn primary" id="createBtn">Opret spilledag</button></div></div>
       <small class="muted nftip">Spiller I også på en anden dag, et andet sted eller med en anden spiltype? Tryk <b>＋ En dag mere</b>, så gemmes denne dag som et lille kort, og du kan lave den næste.</small>`}
     </form>
@@ -216,7 +217,7 @@ export async function viewEventForm(ev) {
     if (!f.when.value) { toast('Vælg dato og tid', true); f.when.focus(); return null; }
     return {
       base: { center_id: f.center.value, title: f.title.value.trim() || null, format: f.format.value, team_mode: f.mode.value, round_minutes: +f.minutes.value || 30,
-        points_per_match: f.format.value === 'americano' ? +f.points.value : null, duration_minutes: +f.duration.value || 120, court_ids: courts },
+        points_per_match: f.format.value === 'americano' ? +f.points.value : null, duration_minutes: +f.duration.value || 120, court_ids: courts, no_balls: !!f.noballs?.checked },
       when: f.when.value, count: ev ? 1 : +f.count.value,
     };
   };
@@ -226,7 +227,7 @@ export async function viewEventForm(ev) {
     f.when.value = it.when; f.count.value = String(it.count); f.title.value = b.title || '';
     f.querySelector(`[name=format][value="${b.format}"]`).checked = true; fmt(false);
     f.duration.value = String(b.duration_minutes); f.minutes.value = b.round_minutes; if (b.points_per_match) f.points.value = String(b.points_per_match);
-    f.querySelector(`[name=mode][value="${b.team_mode}"]`).checked = true; hint();
+    f.querySelector(`[name=mode][value="${b.team_mode}"]`).checked = true; if (f.noballs) f.noballs.checked = !!b.no_balls; hint();
   };
   const datesOf = (it) => weekDates(it.when, it.count);
   const total = () => queue.reduce((n, it) => n + it.count, 0) + (+f.count?.value || 1);

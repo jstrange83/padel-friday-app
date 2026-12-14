@@ -5,6 +5,14 @@ import { sb, S, q, esc, canRun, isSuper } from './core.js';
 
 export const NEWS = [
   {
+    id: '2026-12-14a', admin: true, date: '14. december 2026', title: 'Se hvem der har læst beskeden, og pris uden bolde',
+    items: ['👀 Under hver besked kan du se, hvem der har set og liket den, og hvem der mangler.', '🎾 Når du opretter eller retter en spilledag, kan du vælge <b>Pris uden bolde</b>, når spillerne selv tager bolde med.'],
+  },
+  {
+    id: '2026-12-14', date: '14. december 2026', title: 'Beskeder på spilledagen',
+    items: ['📣 Admin kan nu skrive beskeder på en spilledag, fx at banen er booket, koden til døren, eller at I selv skal have bolde med. Er du tilmeldt, får du en notifikation, og beskeden kommer op, når du åbner appen.', '👍 Giv beskeden et like, så admin kan se, at du har set den.'],
+  },
+  {
     id: '2026-12-07', date: '7. december 2026', title: 'Bøder skal betales før tilmelding',
     items: ['💸 Får du en bøde, får du nu en notifikation, og en påmindelse hvis den ikke er betalt efter et par dage.', '🔒 Har du en ubetalt bøde, kan du ikke melde dig til spilledage, før du har betalt og trykket <b>Jeg har betalt</b> i Bødekassen.'],
   },

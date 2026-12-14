@@ -4,7 +4,7 @@ import {
   esc, nameOf, first, shortName, fmtDate, hm, courtById, centerById, plural, toast, q, busy, share, onLeave, openMobilePay, isWide,
   haptic, canPlan, mapsUrl, pubOrigin } from '../core.js';
 import { generateRound } from '../pairing.js';
-import { noticeCard } from './evnote.js';
+import { notesCard, bindNotes, loadNotes } from './evnote.js';
 import { lineup, lineupText } from '../lineup.js';
 import { SR, listenScore, beep } from '../voice.js';
 import { giveFormBody, bindGive, signoffFine, fineWarn, kr } from './fines.js';
@@ -22,11 +22,12 @@ async function loadEvent(id) {
   ]);
   const ids = matches.map((m) => m.id);
   const changes = ids.length ? await q(sb.from('padel_elo_changes').select('*').in('match_id', ids).eq('active', true)) : [];
-  const [price, door] = await Promise.all([
+  const [price, door, notes] = await Promise.all([
     q(sb.rpc('padel_event_price', { e: id })).catch(() => null),
     q(sb.rpc('padel_event_door_v2', { e: id })).catch(() => null),
+    loadNotes(id),
   ]);
-  return { ev, signups, matches, changes, log, price, door };
+  return { ev, signups, matches, changes, log, price, door, notes };
 }
 
 export async function viewEvent(id) {
@@ -630,7 +631,7 @@ function render(data) {
   // Computer: dagens kampe til venstre, pris, tilmeldte og bøder til højre
   app.innerHTML = isWide() ? `
   <div class="page event wide">
-    ${header(c)}${noticeCard(c.ev)}
+    ${header(c)}${notesCard(c)}
     <div class="wcols">
       <div class="wmain">${approvals(c)}${myNight(c, st)}${liveNow(c)}${timer(c)}${runBar(c)}${cancelBar(c)}${started ? roundsSection(c) + standingsSection(c, st) : roundsSection(c)}</div>
       <aside class="wside">${priceCard(c)}${doorCard(c)}${signupsSection(c)}${fineBox}</aside>
@@ -638,7 +639,7 @@ function render(data) {
   </div>` : `
   <div class="page event">
     ${header(c)}
-    ${noticeCard(c.ev)}
+    ${notesCard(c)}
     ${approvals(c)}
     ${myNight(c, st)}
     ${liveNow(c)}
@@ -657,6 +658,7 @@ function render(data) {
 function bind(c) {
   const { ev, me, L, rounds, cur, matches, courts, futureRounds, totalRounds, nextPlanned, lastDone, isAm, run } = c;
   const reload = async () => { await hooks.loadBase(); render(await loadEvent(ev.id)); };
+  bindNotes(c, reload);
   const $ = (id) => document.getElementById(id);
   const act = (el, fn) => el?.addEventListener('click', async (e) => {
     busy(el, true);
