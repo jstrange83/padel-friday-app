@@ -40,7 +40,8 @@ export async function viewEvent(id) {
   let timer = null, pending = false;
   const typing = () => {
     const a = document.activeElement;
-    return (a && app.contains(a) && ['INPUT', 'SELECT'].includes(a.tagName)) || !!app.querySelector('form.enter:not([hidden]), form.editteams:not([hidden]), details.givebox[open]');
+    return (a && app.contains(a) && ['INPUT', 'SELECT', 'TEXTAREA'].includes(a.tagName)) || !!app.querySelector('form.enter:not([hidden]), form.editteams:not([hidden]), details.givebox[open]')
+      || !!app.querySelector('#noteForm textarea')?.value.trim();
   };
   const refresh = () => {
     clearTimeout(timer);

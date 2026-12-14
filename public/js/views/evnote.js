@@ -39,12 +39,16 @@ export function bindNotes(c, reload) {
   // Åbner man dagen, har man set beskederne
   if (notes.some((n) => !n.mine_read)) sb.rpc('padel_event_notes_seen_v2', { p_event: ev.id }).then(() => {}, () => {});
   const f = document.getElementById('noteForm');
+  // Kladde: teksten bevares, hvis siden opdateres, mens man skriver
+  const drafts = (S.noteDrafts ||= {});
+  if (f && drafts[ev.id]) { f.body.value = drafts[ev.id]; f.closest('details').open = true; }
+  if (f) f.body.oninput = () => { drafts[ev.id] = f.body.value; };
   if (f) f.onsubmit = async (e) => {
     e.preventDefault();
     const b = f.querySelector('button');
     if (!f.body.value.trim()) { f.body.focus(); return; }
     busy(b, true);
-    try { await q(sb.rpc('padel_event_note_add_v2', { p_event: ev.id, p_body: f.body.value })); toast('Beskeden er sendt'); await reload(); } catch { busy(b, false); }
+    try { await q(sb.rpc('padel_event_note_add_v2', { p_event: ev.id, p_body: f.body.value })); delete drafts[ev.id]; toast('Beskeden er sendt'); await reload(); } catch { busy(b, false); }
   };
   document.querySelectorAll('[data-nlike]').forEach((b) => (b.onclick = async () => {
     busy(b, true);

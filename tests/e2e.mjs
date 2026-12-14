@@ -167,6 +167,10 @@ try {
   // Besked til de tilmeldte, like og hvem der har set den; dag uden bolde
   const noteEv = page.url().split('/').pop();
   if (!(await page.locator('details.noteform[open]').count())) await page.click('details.noteform summary');
+  await page.fill('#noteForm textarea', 'Kladde');
+  await page.locator('#noteForm textarea').blur();
+  await page.goto('http://localhost:8765/#/fredage'); await page.goBack(); await page.waitForSelector('#noteForm');
+  ok((await page.locator('#noteForm textarea').inputValue()) === 'Kladde', 'teksten i en besked bevares, når siden opdateres');
   await page.fill('#noteForm textarea', 'Banen er booket. Husk selv at tage bolde med.');
   await page.click('#noteForm button');
   await page.waitForSelector('.evnotes .evn');
