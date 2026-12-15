@@ -25,7 +25,7 @@ export function notesCard(c) {
       <p class="evnbody">${body(n.body)}</p>
       <div class="evnfoot"><button type="button" class="chip sm ${n.mine_liked ? 'on' : ''}" data-nlike="${n.id}" data-on="${n.mine_liked ? 1 : 0}" aria-pressed="${n.mine_liked}">👍 ${n.likes || ''}</button>
         ${seeAll ? `<details class="evnread"><summary class="muted small">Set af ${n.reads}${signed.length ? ` af ${signed.filter((p) => p !== n.author_id).length}` : ''}</summary>
-          <div class="small">${(n.readers || []).map((r) => `<span class="chip sm ${r.liked ? 'on' : ''}">${r.liked ? '👍' : '✓'} ${esc(shortName(r.id) || nameOf(r.id))}</span>`).join('') || '<span class="muted">Ingen endnu</span>'}
+          <div class="small"><div class="evnreaders">${(n.readers || []).map((r) => `<span class="chip sm ${r.liked ? 'on' : ''}">${r.liked ? '👍' : '✓'} ${esc(shortName(r.id) || nameOf(r.id))}</span>`).join('') || '<span class="muted">Ingen endnu</span>'}</div>
           ${missing.length ? `<p class="muted small">Har ikke set den: ${missing.map((p) => esc(shortName(p))).join(', ')}</p>` : ''}</div></details>` : ''}</div></div>`;
   };
   return `<div class="card evnotes"><div class="mtitle">📣 Beskeder</div>
