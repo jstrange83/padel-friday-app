@@ -654,6 +654,10 @@ try {
   await shot('admin-baner');
   await page.click('[data-tab="spillere"]');
   await shot('admin-spillere');
+  await page.evaluate(() => { navigator.share = async (d) => { window.__shared = d; }; });
+  await page.click('#invite');
+  const shared = await page.evaluate(() => window.__shared?.text || '');
+  ok(shared.includes('/#/velkommen/') && shared.includes('apps.apple.com') && shared.includes('play.google.com'), 'invitationen deler gruppelinket og links til App Store og Google Play');
   await page.click('#inviteQR');
   ok(await page.locator('.qrmodal svg').count() === 1, 'QR-kode vises');
   await shot('qr');

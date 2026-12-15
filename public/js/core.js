@@ -179,9 +179,12 @@ export function radios(name, opts, val) {
     `<label><input type="radio" name="${name}" value="${k}" ${k === val ? 'checked' : ''} required><span>${v}</span></label>`).join('')}</div>`;
 }
 
+// Deling (invitationer m.m.): linket + hvor man henter appen
+const STORES = 'Hent appen gratis:\niPhone: https://apps.apple.com/dk/app/id6838013332\nAndroid: https://play.google.com/store/apps/details?id=dk.padelklubben.app';
 export async function share(url, text) {
-  if (navigator.share) { try { await navigator.share({ title: 'Padel', text, url }); return; } catch (e) { if (e.name === 'AbortError') return; } }
-  try { await navigator.clipboard.writeText(url); toast('Linket er kopieret'); }
+  const full = `${text ? text + '\n' : ''}${url}\n\n${STORES}`;
+  if (navigator.share) { try { await navigator.share({ title: 'Padelklubben', text: full }); return; } catch (e) { if (e.name === 'AbortError') return; } }
+  try { await navigator.clipboard.writeText(full); toast('Invitationen er kopieret'); }
   catch { prompt('Kopiér linket', url); }
 }
 
