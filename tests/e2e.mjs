@@ -709,6 +709,8 @@ try {
   await page.waitForSelector('#authForm');
   await page.goto('http://localhost:8765/#/velkommen/' + lordag);
   await page.waitForSelector('#authForm');
+  ok((await page.locator('.authstores a[href*="apps.apple.com"]').count()) === 1 && (await page.locator('.authstores a[href*="play.google.com"]').count()) === 1, 'invitationssiden har links til App Store og Google Play');
+  await shot('invitation-hent-appen');
   await page.click('#switch');
   await page.fill('input[name=email]', 'test7@fredagspadel.test');
   await page.fill('input[name=password]', 'whatever');

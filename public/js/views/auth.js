@@ -1,6 +1,7 @@
 // Login, opret konto og ny adgangskode.
 import { sb, S, app, hooks, esc, toast, q, busy, rememberMe } from '../core.js';
 import { landingHtml, bindLanding } from './landing.js';
+import { installHow, APP_STORE, GOOGLE_PLAY } from '../install.js';
 
 // Kom man tilbage fra et udløbet eller allerede brugt link i en mail (fx ny adgangskode), så sig det tydeligt
 let linkError = (() => { const m = /error_code=([^&]+)/.exec(location.hash + '&' + location.search); return m ? decodeURIComponent(m[1]) : null; })();
@@ -28,6 +29,17 @@ const court = () => {
   </svg>`;
 };
 
+// Links til appen (vises i browseren, ikke inde i selve appen)
+function storeBox(invited) {
+  const how = installHow();
+  if (!how) return '';
+  const ios = `<a class="btn sm ${how === 'ios' ? 'primary' : ''}" href="${APP_STORE}" target="_blank" rel="noopener" data-store="ios"> App Store</a>`;
+  const and = `<a class="btn sm ${how === 'android' ? 'primary' : ''}" href="${GOOGLE_PLAY}" target="_blank" rel="noopener" data-store="android">▶ Google Play</a>`;
+  return `<div class="authstores"><b>📲 Hent appen gratis</b>
+    <div class="mact">${how === 'android' ? and + ios : ios + and}</div>
+    ${invited ? '<small class="muted">Opret dig gerne her først, så kommer du med i gruppen med det samme. Log så ind i appen med samme e-mail og adgangskode.</small>' : '<small class="muted">Log ind i appen med samme e-mail og adgangskode.</small>'}</div>`;
+}
+
 export function renderAuth(mode = 'login') {
   const signup = mode === 'signup';
   const invited = signup && /^#\/(velkommen|barn)/.test(location.hash);
@@ -49,6 +61,7 @@ export function renderAuth(mode = 'login') {
     <div class="hero" aria-hidden="true">${court()}</div>
     <h1 class="word">Padel<span>klubben</span></h1>
     <p class="intro">${intro}</p>
+    ${storeBox(!!ji || invited)}
     ${landing ? `<ul class="pitch"><li>✓ Tilmelding og venteliste</li><li>✓ Fair hold og rangliste</li><li>✓ Resultater live, også på TV</li><li>✓ Træning, bødekasse og betaling</li></ul>` : ''}
     <div class="authtabs" role="tablist">
       <button type="button" role="tab" class="${signup ? '' : 'on'}" aria-selected="${!signup}" ${signup ? 'id="switch"' : ''}>Log ind</button>
