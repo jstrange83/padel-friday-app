@@ -113,6 +113,8 @@ class Query {
         { const ev = db.padel_events.find((e) => e.id === s.event_id), gr = ev && db.padel_groups.find((x) => x.id === ev.group_id);
           const owe = s.player_id === uid() && gr?.fines_enabled && gr.fines_block_signup !== false ? db.padel_fines.filter((f) => f.group_id === gr.id && f.player_id === s.player_id && f.status === 'ubetalt').reduce((a, f) => a + +f.amount, 0) : 0;
           if (owe > 0) return { error: { message: `Du har en ubetalt bøde på ${owe} kr. Betal den i Bødekassen, før du melder dig til` } }; }
+        { const ev = db.padel_events.find((e) => e.id === s.event_id), cap = 4 * (ev?.court_ids || []).length;
+          s.waitlisted = cap > 0 && db.padel_signups.filter((x) => x.event_id === s.event_id).length >= cap; }
         logSignup(s, 'til');
       }
       if (this.t === 'padel_signups') for (const s of data) {
@@ -190,7 +192,7 @@ const signoffType = (evId, pid) => {
   if (!db.padel_groups.find((x) => x.id === ev.group_id)?.fines_enabled) return null;
   const ss = db.padel_signups.filter((x) => x.event_id === evId).sort((a, b) => a.created_at.localeCompare(b.created_at) || a.player_id.localeCompare(b.player_id));
   const me_ = ss.find((x) => x.player_id === pid);
-  if (!me_ || Date.parse(me_.created_at) > tick - 15 * 60e3) return null;
+  if (!me_ || Date.parse(me_.created_at) > tick - 15 * 60e3 || me_.waitlisted) return null;
   const cap = 4 * (ev.court_ids || []).length;
   if (cap && ss.indexOf(me_) >= cap) return null;
   const ts = db.padel_fine_types.filter((t) => t.group_id === ev.group_id && t.active && !t.per_minute);
